@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'business_hours_model.dart';
+
 class ShopModel extends Equatable {
   final String id;
   final String shopName;
@@ -16,6 +18,7 @@ class ShopModel extends Equatable {
   final bool isActive;
   final String rejectionReason;
   final DateTime? createdAt;
+  final BusinessHoursModel? businessHours;
 
   const ShopModel({
     required this.id,
@@ -33,6 +36,7 @@ class ShopModel extends Equatable {
     required this.isActive,
     this.rejectionReason = '',
     this.createdAt,
+    this.businessHours,
   });
 
   String get normalizedStatus => status.toLowerCase();
@@ -122,6 +126,7 @@ class ShopModel extends Equatable {
       isActive: json['isActive'] is bool ? json['isActive'] as bool : true,
       rejectionReason: (json['rejectionReason'] ?? '').toString(),
       createdAt: parsedCreatedAt,
+      businessHours: BusinessHoursModel.fromJsonNullable(json['businessHours']),
     );
   }
 
@@ -141,6 +146,7 @@ class ShopModel extends Equatable {
     bool? isActive,
     String? rejectionReason,
     DateTime? createdAt,
+    BusinessHoursModel? businessHours,
   }) {
     return ShopModel(
       id: id ?? this.id,
@@ -158,6 +164,7 @@ class ShopModel extends Equatable {
       isActive: isActive ?? this.isActive,
       rejectionReason: rejectionReason ?? this.rejectionReason,
       createdAt: createdAt ?? this.createdAt,
+      businessHours: businessHours ?? this.businessHours,
     );
   }
 
@@ -178,5 +185,6 @@ class ShopModel extends Equatable {
     isActive,
     rejectionReason,
     createdAt,
+    businessHours,
   ];
 }

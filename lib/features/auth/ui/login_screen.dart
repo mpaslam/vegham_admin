@@ -22,57 +22,115 @@ class LoginScreen extends StatelessWidget {
         Expanded(
           flex: 5,
           child: Container(
-            color: AppColors.darkGreen,
-            padding: const EdgeInsets.all(48),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0xFF0C1F13),
+                  Color(0xFF143520),
+                  Color(0xFF08140C),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              border: Border(right: BorderSide(color: AppColors.border)),
+            ),
+            child: Stack(
               children: [
-                _brandLogo(onDark: true),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 460),
-                  child: const Column(
+                Positioned.fill(
+                  child: CustomPaint(painter: _LoginBackdropPainter()),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(48),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Manage your local delivery ecosystem with confidence.',
-                        style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          height: 1.25,
+                      _brandLogo(),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 460),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.lightGreen,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: AppColors.borderBright,
+                                ),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.eco_rounded,
+                                    color: AppColors.neonGreen,
+                                    size: 14,
+                                  ),
+                                  SizedBox(width: 6),
+                                  Text(
+                                    'FRESHNESS DELIVERED',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.neonGreen,
+                                      letterSpacing: 1.1,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            const Text(
+                              'Manage your local delivery ecosystem with confidence.',
+                              style: TextStyle(
+                                fontSize: 34,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primaryText,
+                                height: 1.2,
+                                letterSpacing: -0.4,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'Approve shop registrations, monitor product listings, and oversee shop owners from one unified admin workspace.',
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: AppColors.secondaryText,
+                                height: 1.55,
+                              ),
+                            ),
+                            const SizedBox(height: 32),
+                            const _FeaturePoint(
+                              icon: Icons.storefront_rounded,
+                              text: 'Review & approve local shop onboarding',
+                            ),
+                            const SizedBox(height: 14),
+                            const _FeaturePoint(
+                              icon: Icons.inventory_2_rounded,
+                              text: 'Monitor product availability across shops',
+                            ),
+                            const SizedBox(height: 14),
+                            const _FeaturePoint(
+                              icon: Icons.verified_user_rounded,
+                              text: 'Role-protected administrator access',
+                            ),
+                          ],
                         ),
                       ),
-                      SizedBox(height: 18),
-                      Text(
-                        'Approve shop registrations, monitor product listings, and oversee shop owners from one unified admin workspace.',
+                      const Text(
+                        '© 2026 VEGHAM DELIVERY • Admin Portal',
                         style: TextStyle(
-                          fontSize: 15,
-                          color: Color(0xFFD1FAE5),
-                          height: 1.5,
+                          fontSize: 12,
+                          color: AppColors.secondaryText,
                         ),
-                      ),
-                      SizedBox(height: 32),
-                      _FeaturePoint(
-                        icon: Icons.storefront_outlined,
-                        text: 'Review & approve local shop onboarding',
-                      ),
-                      SizedBox(height: 14),
-                      _FeaturePoint(
-                        icon: Icons.inventory_2_outlined,
-                        text: 'Monitor product availability across shops',
-                      ),
-                      SizedBox(height: 14),
-                      _FeaturePoint(
-                        icon: Icons.verified_user_outlined,
-                        text: 'Role-protected administrator access',
                       ),
                     ],
                   ),
-                ),
-                const Text(
-                  '© 2026 VEGHAM DELIVERY • Admin Portal',
-                  style: TextStyle(fontSize: 12, color: Color(0xFFA7F3D0)),
                 ),
               ],
             ),
@@ -80,29 +138,36 @@ class LoginScreen extends StatelessWidget {
         ),
         Expanded(
           flex: 5,
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(32),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Container(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: CustomPaint(painter: _RightGlowPainter()),
+              ),
+              Center(
+                child: SingleChildScrollView(
                   padding: const EdgeInsets.all(32),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.03),
-                        blurRadius: 18,
-                        offset: const Offset(0, 6),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Container(
+                      padding: const EdgeInsets.all(32),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: AppColors.borderBright),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.45),
+                            blurRadius: 28,
+                            offset: const Offset(0, 12),
+                          ),
+                        ],
                       ),
-                    ],
+                      child: const LoginForm(),
+                    ),
                   ),
-                  child: const LoginForm(),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ],
@@ -119,14 +184,14 @@ class LoginScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Center(child: _brandLogo(onDark: false)),
+                Center(child: _brandLogo()),
                 const SizedBox(height: 24),
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.borderBright),
                   ),
                   child: const LoginForm(),
                 ),
@@ -138,7 +203,7 @@ class LoginScreen extends StatelessWidget {
     );
   }
 
-  Widget _brandLogo({required bool onDark}) {
+  Widget _brandLogo() {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -146,35 +211,48 @@ class LoginScreen extends StatelessWidget {
           height: 44,
           width: 44,
           decoration: BoxDecoration(
-            color: onDark ? Colors.white : AppColors.primaryGreen,
+            gradient: const LinearGradient(
+              colors: [AppColors.neonGreen, AppColors.primaryGreen],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
             borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.neonGreen.withValues(alpha: 0.25),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-          child: Icon(
-            Icons.local_shipping_outlined,
-            color: onDark ? AppColors.darkGreen : Colors.white,
-            size: 24,
+          child: const Icon(
+            Icons.eco_rounded,
+            color: Color(0xFF05130A),
+            size: 25,
           ),
         ),
         const SizedBox(width: 12),
-        Column(
+        const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'VEGHAM DELIVERY',
+              'VEGHAM',
               style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: onDark ? Colors.white : AppColors.primaryText,
-                letterSpacing: 0.4,
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: AppColors.primaryText,
+                letterSpacing: 1.0,
+                height: 1.1,
               ),
             ),
+            SizedBox(height: 2),
             Text(
-              'Admin Panel',
+              'DELIVERY',
               style: TextStyle(
-                fontSize: 12,
-                color: onDark
-                    ? const Color(0xFFD1FAE5)
-                    : AppColors.secondaryText,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: AppColors.neonGreen,
+                letterSpacing: 1.8,
               ),
             ),
           ],
@@ -192,29 +270,107 @@ class _FeaturePoint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          height: 32,
-          width: 32,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(8),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceElevated.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Container(
+            height: 32,
+            width: 32,
+            decoration: BoxDecoration(
+              color: AppColors.neonGreen.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, color: AppColors.neonGreen, size: 17),
           ),
-          child: Icon(icon, color: Colors.white, size: 18),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Colors.white,
-              fontWeight: FontWeight.w500,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 13.5,
+                color: AppColors.primaryText,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
+}
+
+class _LoginBackdropPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final glowPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          AppColors.neonGreen.withValues(alpha: 0.14),
+          Colors.transparent,
+        ],
+      ).createShader(
+        Rect.fromCircle(
+          center: Offset(size.width * 0.85, size.height * 0.22),
+          radius: size.width * 0.55,
+        ),
+      );
+    canvas.drawCircle(
+      Offset(size.width * 0.85, size.height * 0.22),
+      size.width * 0.55,
+      glowPaint,
+    );
+
+    final bottomGlow = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          AppColors.primaryGreen.withValues(alpha: 0.10),
+          Colors.transparent,
+        ],
+      ).createShader(
+        Rect.fromCircle(
+          center: Offset(size.width * 0.18, size.height * 0.85),
+          radius: size.width * 0.45,
+        ),
+      );
+    canvas.drawCircle(
+      Offset(size.width * 0.18, size.height * 0.85),
+      size.width * 0.45,
+      bottomGlow,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _RightGlowPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final glowPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          AppColors.neonGreen.withValues(alpha: 0.08),
+          Colors.transparent,
+        ],
+      ).createShader(
+        Rect.fromCircle(
+          center: Offset(size.width * 0.5, size.height * 0.5),
+          radius: size.width * 0.45,
+        ),
+      );
+    canvas.drawCircle(
+      Offset(size.width * 0.5, size.height * 0.5),
+      size.width * 0.45,
+      glowPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

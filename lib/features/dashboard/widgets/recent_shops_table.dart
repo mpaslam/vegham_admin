@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../shops/models/shop_model.dart';
 import '../../shops/widgets/shop_details_dialog.dart';
+import '../../shops/widgets/shop_image_preview_dialog.dart';
+import '../../shops/widgets/shop_thumbnail.dart';
 import 'shop_status_badge.dart';
 
 class RecentShopsTable extends StatelessWidget {
@@ -60,6 +62,77 @@ class RecentShopsTable extends StatelessWidget {
           else
             LayoutBuilder(
               builder: (context, constraints) {
+                if (constraints.maxWidth < 680) {
+                  return Column(
+                    children: shops.map((shop) {
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceElevated.withValues(
+                            alpha: 0.55,
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Row(
+                          children: [
+                            ShopThumbnail(
+                              imageUrl: shop.shopImage,
+                              shopName: shop.shopName,
+                              size: 44,
+                              borderRadius: 10,
+                              onTap: () => ShopImagePreviewDialog.showForShop(
+                                context,
+                                shop,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    shop.shopName,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.primaryText,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${shop.ownerName} • ${shop.locationLabel}',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.secondaryText,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  ShopStatusBadge(status: shop.displayStatus),
+                                ],
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                showDialog<void>(
+                                  context: context,
+                                  builder: (_) => ShopDetailsDialog(shop: shop),
+                                );
+                              },
+                              child: const Text('View'),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                  );
+                }
+
                 return SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: ConstrainedBox(
@@ -80,11 +153,28 @@ class RecentShopsTable extends StatelessWidget {
                         return DataRow(
                           cells: [
                             DataCell(
-                              Text(
-                                shop.shopName,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w500,
-                                ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  ShopThumbnail(
+                                    imageUrl: shop.shopImage,
+                                    shopName: shop.shopName,
+                                    size: 36,
+                                    borderRadius: 8,
+                                    onTap: () =>
+                                        ShopImagePreviewDialog.showForShop(
+                                          context,
+                                          shop,
+                                        ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    shop.shopName,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             DataCell(Text(shop.ownerName)),

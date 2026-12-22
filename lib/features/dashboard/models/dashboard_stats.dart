@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../products/models/product_model.dart';
 import '../../shops/models/shop_model.dart';
 
 class DashboardStats extends Equatable {
@@ -13,6 +14,7 @@ class DashboardStats extends Equatable {
   final int availableProducts;
   final int unavailableProducts;
   final List<ShopModel> recentShops;
+  final List<ProductModel> topProducts;
 
   const DashboardStats({
     required this.totalShops,
@@ -25,11 +27,13 @@ class DashboardStats extends Equatable {
     required this.availableProducts,
     required this.unavailableProducts,
     this.recentShops = const [],
+    this.topProducts = const [],
   });
 
   factory DashboardStats.fromJson(
     Map<String, dynamic> json, {
     List<ShopModel> recentShops = const [],
+    List<ProductModel> topProducts = const [],
   }) {
     final stats = json['stats'] is Map<String, dynamic>
         ? json['stats'] as Map<String, dynamic>
@@ -52,6 +56,7 @@ class DashboardStats extends Equatable {
       availableProducts: _toInt(products['available']),
       unavailableProducts: _toInt(products['unavailable']),
       recentShops: recentShops,
+      topProducts: topProducts,
     );
   }
 
@@ -73,5 +78,6 @@ class DashboardStats extends Equatable {
     availableProducts,
     unavailableProducts,
     recentShops,
+    topProducts,
   ];
 }

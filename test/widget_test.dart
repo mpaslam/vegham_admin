@@ -228,9 +228,9 @@ void main() {
 
     // Dashboard shows live stats from API
     expect(find.text('Dashboard Overview'), findsOneWidget);
-    expect(find.text('12'), findsOneWidget);
+    expect(find.text('12'), findsWidgets);
     expect(find.text('Fresh Mart'), findsOneWidget);
-    expect(find.text('Green Basket'), findsOneWidget);
+    expect(find.text('Green Basket'), findsWidgets);
 
     // Navigate to Shops
     await tester.tap(find.text('Shops').first);
@@ -474,6 +474,7 @@ void main() {
     await tester.tap(find.text('View').first);
     await tester.pumpAndSettle();
     expect(find.text('prod-1'), findsOneWidget);
+    await tester.ensureVisible(find.widgetWithText(ElevatedButton, 'Close'));
     await tester.tap(find.widgetWithText(ElevatedButton, 'Close'));
     await tester.pumpAndSettle();
 
@@ -636,7 +637,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Navigate to Owners
-    await tester.tap(find.text('Owners').first);
+    await tester.tap(find.text('Shop Owners').first);
     await tester.pumpAndSettle();
 
     expect(find.text('Owners Management'), findsOneWidget);

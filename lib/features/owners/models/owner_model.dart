@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../products/models/product_model.dart';
+import '../../shops/models/business_hours_model.dart';
 
 class OwnersPageResult extends Equatable {
   final List<OwnerModel> owners;
@@ -23,6 +24,8 @@ class OwnerModel extends Equatable {
   final String shopStatus;
   final String? shopAddress;
   final String? deliveryZone;
+  final String? shopImage;
+  final BusinessHoursModel? businessHours;
   final bool isActive;
   final String registeredDate;
   final String lastUpdatedDate;
@@ -38,6 +41,8 @@ class OwnerModel extends Equatable {
     required this.shopStatus,
     this.shopAddress,
     this.deliveryZone,
+    this.shopImage,
+    this.businessHours,
     required this.isActive,
     required this.registeredDate,
     required this.lastUpdatedDate,
@@ -75,6 +80,8 @@ class OwnerModel extends Equatable {
     String resolvedShopStatus = 'No Shop';
     String? resolvedAddress;
     String? resolvedZone;
+    String? resolvedShopImage;
+    BusinessHoursModel? resolvedBusinessHours;
     String resolvedPhone = (json['phone'] ?? '').toString();
 
     if (shopRaw is Map<String, dynamic>) {
@@ -83,6 +90,10 @@ class OwnerModel extends Equatable {
       resolvedCategory = shopRaw['category']?.toString();
       resolvedAddress = shopRaw['address']?.toString();
       resolvedZone = shopRaw['deliveryZone']?.toString();
+      resolvedShopImage = shopRaw['shopImage']?.toString();
+      resolvedBusinessHours = BusinessHoursModel.fromJsonNullable(
+        shopRaw['businessHours'],
+      );
       final rawStatus = (shopRaw['status'] ?? '').toString().toLowerCase();
       switch (rawStatus) {
         case 'approved':
@@ -113,6 +124,8 @@ class OwnerModel extends Equatable {
       shopStatus: resolvedShopStatus,
       shopAddress: resolvedAddress,
       deliveryZone: resolvedZone,
+      shopImage: resolvedShopImage,
+      businessHours: resolvedBusinessHours,
       isActive: json['isActive'] is bool ? json['isActive'] as bool : true,
       registeredDate: _formatDate(json['createdAt']),
       lastUpdatedDate: _formatDate(json['updatedAt']),
@@ -152,6 +165,8 @@ class OwnerModel extends Equatable {
     String? shopStatus,
     String? shopAddress,
     String? deliveryZone,
+    String? shopImage,
+    BusinessHoursModel? businessHours,
     bool? isActive,
     String? registeredDate,
     String? lastUpdatedDate,
@@ -167,6 +182,8 @@ class OwnerModel extends Equatable {
       shopStatus: shopStatus ?? this.shopStatus,
       shopAddress: shopAddress ?? this.shopAddress,
       deliveryZone: deliveryZone ?? this.deliveryZone,
+      shopImage: shopImage ?? this.shopImage,
+      businessHours: businessHours ?? this.businessHours,
       isActive: isActive ?? this.isActive,
       registeredDate: registeredDate ?? this.registeredDate,
       lastUpdatedDate: lastUpdatedDate ?? this.lastUpdatedDate,
@@ -185,6 +202,8 @@ class OwnerModel extends Equatable {
     shopStatus,
     shopAddress,
     deliveryZone,
+    shopImage,
+    businessHours,
     isActive,
     registeredDate,
     lastUpdatedDate,

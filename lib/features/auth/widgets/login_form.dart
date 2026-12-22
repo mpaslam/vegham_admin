@@ -158,13 +158,24 @@ class _LoginFormState extends State<LoginForm> {
                 height: 48,
                 child: ElevatedButton(
                   onPressed: isLoading ? null : () => _submit(isLoading),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.neonGreen,
+                    foregroundColor: const Color(0xFF05130A),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   child: isLoading
                       ? const SizedBox(
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.2,
-                            color: Colors.white,
+                            color: Color(0xFF05130A),
                           ),
                         )
                       : const Text('Sign In'),

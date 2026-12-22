@@ -1,16 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../../auth/bloc/auth_event.dart';
+import '../../shops/bloc/shops_bloc.dart';
+import '../../shops/bloc/shops_state.dart';
 import '../bloc/dashboard_bloc.dart';
 import '../bloc/dashboard_event.dart';
 import '../bloc/dashboard_state.dart';
 import '../models/dashboard_stats.dart';
 import '../widgets/admin_scaffold.dart';
+import '../widgets/dashboard_hero_banner.dart';
 import '../widgets/dashboard_stat_card.dart';
+import '../widgets/featured_products_card.dart';
+import '../widgets/platform_overview_chart.dart';
+import '../widgets/quick_actions_card.dart';
+import '../widgets/recent_activity_card.dart';
 import '../widgets/recent_shops_table.dart';
+import '../widgets/shop_approval_requests_card.dart';
 import '../widgets/summary_card.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -56,99 +65,119 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return AdminScaffold(
       headerTitle: 'Dashboard',
       headerSubtitle: 'Admin Panel / Dashboard Overview',
-      body: BlocConsumer<DashboardBloc, DashboardState>(
-        listener: (context, state) {
-          if (state is DashboardFailure && state.isUnauthorized) {
-            context.read<AuthBloc>().add(const AuthLogoutRequested());
+      body: BlocListener<ShopsBloc, ShopsState>(
+        listener: (context, shopsState) {
+          if (shopsState is ShopActionSuccess) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(shopsState.message)),
+            );
+            context.read<DashboardBloc>().add(const DashboardStatsRefreshed());
+          } else if (shopsState is ShopsFailure) {
+            if (shopsState.isUnauthorized) {
+              context.read<AuthBloc>().add(const AuthLogoutRequested());
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(shopsState.message),
+                  backgroundColor: AppColors.rejected,
+                ),
+              );
+            }
           }
         },
-        builder: (context, state) {
-          if (state is DashboardLoading || state is DashboardInitial) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 80),
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
+        child: BlocConsumer<DashboardBloc, DashboardState>(
+          listener: (context, state) {
+            if (state is DashboardFailure && state.isUnauthorized) {
+              context.read<AuthBloc>().add(const AuthLogoutRequested());
+            }
+          },
+          builder: (context, state) {
+            if (state is DashboardLoading || state is DashboardInitial) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 80),
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
 
-          if (state is DashboardFailure) {
-            return Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.cloud_off_outlined,
-                    size: 42,
-                    color: AppColors.rejected,
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    state.message,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryText,
+            if (state is DashboardFailure) {
+              return Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 48,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.cloud_off_outlined,
+                      size: 42,
+                      color: AppColors.rejected,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 18),
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      context.read<DashboardBloc>().add(
-                        const DashboardStatsRequested(),
-                      );
-                    },
-                    icon: const Icon(Icons.refresh, size: 18),
-                    label: const Text('Retry'),
-                  ),
-                ],
-              ),
-            );
-          }
+                    const SizedBox(height: 14),
+                    Text(
+                      state.message,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primaryText,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 18),
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        context.read<DashboardBloc>().add(
+                          const DashboardStatsRequested(),
+                        );
+                      },
+                      icon: const Icon(Icons.refresh, size: 18),
+                      label: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              );
+            }
 
-          final stats = (state as DashboardLoaded).stats;
-          return _buildContent(context, stats);
-        },
+            final stats = (state as DashboardLoaded).stats;
+            return _buildContent(context, stats);
+          },
+        ),
       ),
     );
   }
 
   Widget _buildContent(BuildContext context, DashboardStats stats) {
+    final activeRate = stats.totalShops > 0
+        ? ((stats.activeShops / stats.totalShops) * 100).round()
+        : 0;
+    final availableRate = stats.totalProducts > 0
+        ? ((stats.availableProducts / stats.totalProducts) * 100).round()
+        : 0;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        DashboardHeroBanner(stats: stats),
+        const SizedBox(height: 20),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 16,
           runSpacing: 12,
           children: [
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Dashboard Overview',
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primaryText,
-                  ),
-                ),
-                SizedBox(height: 6),
-                Text(
-                  'Monitor your delivery platform and manage your shops.',
-                  style: TextStyle(
-                    color: AppColors.secondaryText,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
+            const Text(
+              'Dashboard Overview',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.primaryText,
+              ),
             ),
             Wrap(
               spacing: 10,
@@ -170,8 +199,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     children: [
                       const Icon(
                         Icons.calendar_today_outlined,
-                        size: 16,
-                        color: AppColors.darkGreen,
+                        size: 15,
+                        color: AppColors.neonGreen,
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -198,7 +227,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 16),
         LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
@@ -208,10 +237,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ? 2
                 : 1;
             final aspectRatio = columns == 1
-                ? 2.2
+                ? 2.8
                 : columns == 2
-                ? 1.9
-                : 1.65;
+                ? 2.35
+                : 2.05;
 
             return GridView.count(
               crossAxisCount: columns,
@@ -224,45 +253,140 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 DashboardStatCard(
                   title: 'Total Shops',
                   value: '${stats.totalShops}',
-                  icon: Icons.storefront_outlined,
-                  color: AppColors.infoBlue,
+                  icon: Icons.storefront_rounded,
+                  color: AppColors.neonGreen,
+                  trendText: '↑ $activeRate% active',
                   description: 'Registered on platform',
+                  onTap: () => context.go('/shops'),
                 ),
                 DashboardStatCard(
                   title: 'Pending Shops',
                   value: '${stats.pendingShops}',
-                  icon: Icons.pending_actions,
+                  icon: Icons.pending_actions_rounded,
                   color: AppColors.pending,
+                  trendText: stats.pendingShops > 0 ? 'Needs review' : 'Clear',
                   description: 'Awaiting verification',
+                  onTap: () => context.go('/shops'),
                 ),
                 DashboardStatCard(
                   title: 'Approved Shops',
                   value: '${stats.approvedShops}',
-                  icon: Icons.verified_outlined,
-                  color: AppColors.approved,
+                  icon: Icons.verified_rounded,
+                  color: AppColors.infoBlue,
+                  trendText: '${stats.activeShops} live',
                   description: 'Verified & approved',
+                  onTap: () => context.go('/shops'),
                 ),
                 DashboardStatCard(
                   title: 'Total Products',
                   value: '${stats.totalProducts}',
-                  icon: Icons.inventory_2_outlined,
+                  icon: Icons.inventory_2_rounded,
                   color: AppColors.purple,
+                  trendText: '$availableRate% in stock',
                   description: 'Listed across shops',
+                  onTap: () => context.go('/products'),
                 ),
               ],
             );
           },
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 20),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth >= 980) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 7,
+                    child: PlatformOverviewChart(stats: stats),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    flex: 4,
+                    child: RecentActivityCard(stats: stats),
+                  ),
+                ],
+              );
+            }
+            return Column(
+              children: [
+                PlatformOverviewChart(stats: stats),
+                const SizedBox(height: 16),
+                RecentActivityCard(stats: stats),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 20),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth >= 1060) {
+              return IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      flex: 4,
+                      child: ShopApprovalRequestsCard(
+                        recentShops: stats.recentShops,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      flex: 4,
+                      child: FeaturedProductsCard(stats: stats),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      flex: 3,
+                      child: QuickActionsCard(stats: stats),
+                    ),
+                  ],
+                ),
+              );
+            }
+            if (constraints.maxWidth >= 680) {
+              return Column(
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: ShopApprovalRequestsCard(
+                          recentShops: stats.recentShops,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(child: FeaturedProductsCard(stats: stats)),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  QuickActionsCard(stats: stats),
+                ],
+              );
+            }
+            return Column(
+              children: [
+                ShopApprovalRequestsCard(recentShops: stats.recentShops),
+                const SizedBox(height: 16),
+                FeaturedProductsCard(stats: stats),
+                const SizedBox(height: 16),
+                QuickActionsCard(stats: stats),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 24),
         const Text(
           'Shop Summary',
           style: TextStyle(
-            fontSize: 18,
+            fontSize: 17,
             fontWeight: FontWeight.bold,
             color: AppColors.primaryText,
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
@@ -275,7 +399,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ? 3.2
                 : columns == 2
                 ? 2.6
-                : 2.25;
+                : 2.3;
 
             return GridView.count(
               crossAxisCount: columns,
@@ -313,7 +437,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             );
           },
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 24),
         RecentShopsTable(shops: stats.recentShops),
         const SizedBox(height: 16),
       ],

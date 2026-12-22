@@ -48,6 +48,10 @@ class ProductsTable extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        if (constraints.maxWidth < 680) {
+          return _buildMobileList(context);
+        }
+
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: ConstrainedBox(
@@ -210,6 +214,145 @@ class ProductsTable extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildMobileList(BuildContext context) {
+    return Column(
+      children: products.map((product) {
+        final isBusy = loadingProductId == product.id;
+
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceElevated.withValues(alpha: 0.55),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  ProductThumbnail(
+                    imageUrl: product.image,
+                    category: product.category,
+                    size: 48,
+                    onTap: () =>
+                        ProductImagePreviewDialog.show(context, product),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          product.name,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primaryText,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${product.shopName} • ${product.category}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.secondaryText,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  ProductStatusBadge(isAvailable: product.isAvailable),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 14,
+                runSpacing: 6,
+                children: [
+                  Text(
+                    product.offerPrice != null
+                        ? '${product.formattedOfferPrice} (was ${product.formattedSellingPrice})'
+                        : product.formattedSellingPrice,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.neonGreen,
+                    ),
+                  ),
+                  Text(
+                    'Qty: ${product.quantity} ${product.unit}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.secondaryText,
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 18),
+              if (isBusy)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 6),
+                    child: SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
+                )
+              else
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    OutlinedButton(
+                      onPressed: loadingProductId != null
+                          ? null
+                          : () => onViewDetails(product),
+                      child: const Text('View'),
+                    ),
+                    OutlinedButton(
+                      onPressed: loadingProductId != null
+                          ? null
+                          : () => onToggleAvailability(product),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: product.isAvailable
+                            ? AppColors.pending
+                            : AppColors.approved,
+                      ),
+                      child: Text(
+                        product.isAvailable
+                            ? 'Mark Unavailable'
+                            : 'Mark Available',
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: loadingProductId != null
+                          ? null
+                          : () => onDelete(product),
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        size: 20,
+                        color: AppColors.rejected,
+                      ),
+                      tooltip: 'Delete product',
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        );
+      }).toList(),
     );
   }
 }

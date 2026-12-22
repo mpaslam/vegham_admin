@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../shops/widgets/business_hours_card.dart';
+import '../../shops/widgets/shop_image_preview_dialog.dart';
+import '../../shops/widgets/shop_thumbnail.dart';
 import '../models/owner_model.dart';
 import 'owner_status_badge.dart';
 
@@ -90,11 +93,59 @@ class OwnerDetailsDialog extends StatelessWidget {
               const SizedBox(height: 16),
               _sectionTitle('Shop Information'),
               if (owner.hasShop) ...[
+                Row(
+                  children: [
+                    ShopThumbnail(
+                      imageUrl: owner.shopImage,
+                      shopName: owner.shopName!,
+                      size: 56,
+                      borderRadius: 12,
+                      onTap: () {
+                        showDialog<void>(
+                          context: context,
+                          builder: (_) => ShopImagePreviewDialog(
+                            imageUrl: owner.shopImage,
+                            shopName: owner.shopName!,
+                            subtitle:
+                                '${owner.shopCategory ?? ''} • ${owner.deliveryZone ?? ''}',
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            owner.shopName!,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primaryText,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '${owner.shopCategory ?? '—'} • ${owner.deliveryZone ?? '—'}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.secondaryText,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
                 _infoRow('Shop Name', owner.shopName!),
                 _infoRow('Category', owner.shopCategory ?? '—'),
                 _infoRow('Address', owner.shopAddress ?? '—'),
                 _infoRow('Delivery Zone', owner.deliveryZone ?? '—'),
                 _infoRow('Shop Approval', owner.shopStatus),
+                const SizedBox(height: 14),
+                BusinessHoursCard(businessHours: owner.businessHours),
               ] else
                 Container(
                   width: double.infinity,
